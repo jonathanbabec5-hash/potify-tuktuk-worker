@@ -1,5 +1,13 @@
 # POTIFY TukTuk worker
 
+## Find your way in
+
+| If you are… | Start here | Try this |
+| --- | --- | --- |
+| A Solana researcher | [Read the observed results](examples/RESULTS.md) | Examine payouts and distinguish other workers’ earnings from POTIFY's. |
+| A developer | [Run the observer](#run-the-observer) | Start with the offline checks and cost model. |
+| A protocol reader | [Explore the upstream project](https://github.com/helium/tuktuk) | Understand the protocol behind the observer. |
+
 [Complete project directory](docs/DIRECTORY.md) · [Technical whitepaper](docs/WHITEPAPER.md) · [Marketing and sales plan](docs/MARKETING.md)
 
 An application posts a scheduled job to a TukTuk queue and funds a reward. Independent workers compete to execute it on Solana. The successful worker receives SOL in the same transaction. This gives POTIFY a place to find paid work without signing up each application as a customer. The identity of the software that requested a job is generally unknown.
