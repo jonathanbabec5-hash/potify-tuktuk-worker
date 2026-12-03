@@ -5,7 +5,7 @@
 | If you are… | Start here | Try this |
 | --- | --- | --- |
 | A Solana researcher | [Read the observed results](examples/RESULTS.md) | Examine payouts and distinguish other workers’ earnings from POTIFY's. |
-| A developer | [Run the observer](#run-the-observer) | Start with the offline checks and cost model. |
+| A developer | [Try the offline sample](#try-the-offline-sample) | Start with the offline checks and cost model. |
 | A protocol reader | [Explore the upstream project](https://github.com/helium/tuktuk) | Understand the protocol behind the observer. |
 
 [Complete project directory](docs/DIRECTORY.md) · [Technical whitepaper](docs/WHITEPAPER.md) · [Marketing and sales plan](docs/MARKETING.md)
@@ -14,16 +14,25 @@ An application posts a scheduled job to a TukTuk queue and funds a reward. Indep
 
 [Mainnet results](examples/RESULTS.md) · [Full-day sample](examples/day.json) · [Consecutive transactions](examples/mainnet.json) · [Upstream protocol](https://github.com/helium/tuktuk)
 
-## Run the observer
+## Try the offline sample
 
-Run the commands from the root of this standalone edition. Python 3.10+ and access to a Solana JSON-RPC endpoint are the only requirements. Reading the examples and running the cost model work offline.
+From the repository root, use Python 3.10 or newer. Both commands use only local files and work without an RPC endpoint.
 
 ```sh
 python3 -m unittest discover -s tests -v
+python3 -m potify_tuktuk model examples/day.json --failed-fee-lamports 5000 --daily-cost-lamports 0 --attempts-per-day 100
+```
+
+The model uses historical observations from [day.json](examples/day.json). Its `assumed_*` fields echo the costs and attempt count you chose. `required_win_percent` is the modeled break-even threshold under those assumptions.
+
+## Run the observer
+
+These commands read transaction history from a Solana JSON-RPC endpoint.
+
+```sh
 python3 -m potify_tuktuk scan --limit 24 --out sample.json
 python3 -m potify_tuktuk scan --hours 24 --limit 32 --out day.json
 python3 -m potify_tuktuk verify examples/day.json
-python3 -m potify_tuktuk model examples/day.json --failed-fee-lamports 5000 --daily-cost-lamports 0 --attempts-per-day 100
 ```
 
 Set `SOLANA_RPC_URL` to use a different endpoint. Reads require transaction history and verify the mainnet genesis hash. Network fees are zero for the observer. An RPC or hosting provider may charge for its services. On a rate limit or unavailable transaction, the observer retries, marks missing records and exits with a nonzero status. For older consecutive pages pass the final signature of the previous page to `scan --before`.
@@ -81,4 +90,4 @@ tuktuk-worker/
     test_worker.py
 ```
 
-The root workflow is at [potify-tuktuk.yml](../.github/workflows/potify-tuktuk.yml). The decoder follows the [on-chain account order and payout code](https://github.com/helium/tuktuk/blob/014ae27e567b472d3911bd3156340571d5d485a7/solana-programs/programs/tuktuk/src/instructions/run_task_v0.rs).
+The root workflow is at [test.yml](.github/workflows/test.yml). The decoder follows the [on-chain account order and payout code](https://github.com/helium/tuktuk/blob/014ae27e567b472d3911bd3156340571d5d485a7/solana-programs/programs/tuktuk/src/instructions/run_task_v0.rs).
